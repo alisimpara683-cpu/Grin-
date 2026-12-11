@@ -1,36 +1,16 @@
-const CACHE = 'grin-v1';
-const FILES = [
-  './',
-  './index.html',
-  './config.js',
-  './manifest.webmanifest',
-  './icon.svg'
-];
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+var C="grin-v2",F=["./","index.html","config.js","manifest.webmanifest","icon.svg"];
+self.addEventListener("install",function(e){
+  e.waitUntil(caches.open(C).then(function(c){return Promise.all(F.map(function(u){return c.add(u).catch(function(){})}))}));
   self.skipWaiting();
 });
-
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    )
-  );
+self.addEventListener("activate",function(e){
+  e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}));
   self.clients.claim();
 });
-
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  if (!e.request.url.startsWith(self.location.origin)) return;
-  e.respondWith(
-    fetch(e.request)
-      .then(r => {
-        const copy = r.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-        return r;
-      })
-      .catch(() => caches.match(e.request))
-  );
+self.addEventListener("fetch",function(e){
+  if(e.request.method!=="GET"||new URL(e.request.url).origin!==location.origin)return;
+  e.respondWith(fetch(e.request,{cache:"no-cache"}).then(function(r){
+    if(r&&r.ok){var c=r.clone();caches.open(C).then(function(x){x.put(e.request,c)})}
+    return r;
+  }).catch(function(){return caches.match(e.request)}));
 });
