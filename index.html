@@ -169,7 +169,6 @@ a.gl{display:flex;justify-content:space-between;align-items:center;gap:10px;widt
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 var fs=null,auth=null,U=null,G=null,gid=null,canW=false,adminFor="",armed=null,q="",meId=null,Y=null,tabN=1,qrFor="",unsubs=[],adminUnsubs=[],mine=[];
 var S={members:[],payments:[],contacts:{},requests:[]};
@@ -285,4 +284,6 @@ async function add(){
   $("mn").focus();
 }
 $("addb").onclick=add;
-$("mp").onkeydown=$("mn").onkeydown=function(e){if(e.key==="Enter")add()
+$("mp").onkeydown=$("mn").onkeydown=function(e){if(e.key==="Enter")add()};
+$("list").onclick=async function(e){
+  var b=e.target.closest("button");if(!b||!canW||!fs
