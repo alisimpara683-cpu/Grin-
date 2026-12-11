@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diagnostic Grin</title></head>
+<body style="font:15px/1.6 sans-serif;padding:16px">
+<h3>Diagnostic Grin</h3>
+<div id="o"></div>
+<script src="config.js"></script>
+<script>
+var o=document.getElementById("o");
+function L(ok,t){var d=document.createElement("div");d.textContent=(ok?"OK : ":"PROBLÈME : ")+t;d.style.color=ok?"#1B7A4B":"#A8412F";o.appendChild(d)}
+L(true,"la page de diagnostic s’affiche.");
+L(!!window.FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey!=="A_REMPLACER","config.js : "+(window.FIREBASE_CONFIG?"projet "+FIREBASE_CONFIG.projectId:"introuvable"));
+fetch("index.html?"+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(h){
+  L(true,"index.html : "+h.length+" caractères (la bonne version en fait environ 27 000)");
+  L(h.indexOf("Administrateur de groupe")>-1,"index.html contient l’écran Administrateur de groupe");
+  L(/<script async src="https:\/\/cdnjs[^>]*qrcode/.test(h),"le QR code est chargé en différé");
+  L(/<\/html>\s*$/.test(h),"index.html se termine bien par la balise de fin");
+  var m=h.match(/<script>([\s\S]*?)<\/script>/);
+  if(!m){L(false,"script principal introuvable");return}
+  try{new Function(m[1]);L(true,"le script principal ne contient aucune erreur de syntaxe")}catch(e){L(false,"erreur de syntaxe dans index.html : "+e.message)}
+}).catch(function(e){L(false,"lecture de index.html impossible : "+e.message)});
+function S(src,name){var s=document.createElement("script");s.src=src;s.onload=function(){L(true,name+" chargé")};s.onerror=function(){L(false,name+" bloqué ou introuvable")};document.body.appendChild(s)}
+S("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js","Firebase");
+S("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js","bibliothèque QR code");
+if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){L(true,"service worker : "+r.length+" enregistré(s)")});
+</script>
+</body></html>
