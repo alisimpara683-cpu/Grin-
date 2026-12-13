@@ -59,6 +59,7 @@ a.gl{display:flex;justify-content:space-between;align-items:center;gap:10px;widt
 .mo{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:6px}
 .mo i{height:14px;border-radius:3px;background:var(--ltb);border:1px solid var(--ln)}
 .mo i.f{background:var(--ok);border-color:var(--ok)}.mo i.h{background:#D9A441;border-color:#D9A441}
+button.dg{border-color:var(--lt);color:var(--lt)}
 .mo.hdr{margin:10px 0 0}.mo.hdr span{font-size:11px;color:var(--mu);text-align:center}
 #yr{width:auto;margin-bottom:8px}
 @media(max-width:420px){.add{grid-template-columns:1fr 1fr}.add button{grid-column:1/-1}}
@@ -117,6 +118,7 @@ a.gl{display:flex;justify-content:space-between;align-items:center;gap:10px;widt
       <button id="t2">Historique</button>
       <button id="t3">Année</button>
       <button id="t4" hidden>Invitations</button>
+      <button id="t5" hidden>Gestion</button>
     </div>
     <div id="v1">
       <div class="set" id="adm" hidden><div><label for="pd">Date du paiement</label><input id="pd" type="date"></div></div>
@@ -154,6 +156,30 @@ a.gl{display:flex;justify-content:space-between;align-items:center;gap:10px;widt
       <b>Demandes d’adhésion</b>
       <ul id="rq"></ul>
     </div>
+    <div id="v5" hidden>
+      <div class="sum"><b>Sauvegarde</b>
+        <div class="sub">Téléchargez la liste des paiements (fichier CSV, ouvrable dans Excel) avant toute suppression.</div>
+        <div class="btnrow"><button id="ex">Télécharger l’historique</button></div>
+      </div>
+      <div class="sum"><b>Sécurité</b>
+        <div class="sub">Les suppressions sont définitives et demandent votre mot de passe.</div>
+        <input id="dp" type="password" placeholder="Votre mot de passe" autocomplete="current-password" aria-label="Mot de passe administrateur">
+        <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="dk" type="checkbox" style="width:auto;margin:0"> Je comprends que ces suppressions sont définitives.</label>
+      </div>
+      <div class="sum"><b>Supprimer l’historique</b>
+        <div class="sub">Efface des paiements. Les membres sont conservés. Pour « une année », l’année du mois choisi est utilisée.</div>
+        <select id="hs" aria-label="Période à supprimer"><option value="month">Les paiements d’un mois</option><option value="year">Les paiements d’une année</option><option value="all">Tout l’historique</option></select>
+        <input id="hp" type="month" aria-label="Mois concerné">
+        <input id="dc" placeholder="Écrivez SUPPRIMER" aria-label="Confirmation">
+        <div class="btnrow"><button class="dg" id="dh">Supprimer l’historique</button></div>
+      </div>
+      <div class="sum"><b>Dissoudre le groupe</b>
+        <div class="sub">Supprime le groupe, ses membres et tous ses paiements. Plus personne ne pourra l’ouvrir.</div>
+        <input id="dn" placeholder="Écrivez le nom exact du groupe" aria-label="Nom du groupe">
+        <div class="btnrow"><button class="dg" id="dd">Dissoudre le groupe</button></div>
+      </div>
+      <div class="sub" id="dm"></div>
+    </div>
     <section class="sum" id="joinB"><b>Vous n’êtes pas dans la liste ?</b>
       <div class="sub">Envoyez une demande : l’administrateur du groupe la validera.</div>
       <input id="jrn" placeholder="Votre nom" aria-label="Votre nom">
@@ -171,6 +197,7 @@ a.gl{display:flex;justify-content:space-between;align-items:center;gap:10px;widt
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
 <script src="run.js"></script>
+<script src="admin.js"></script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onload="try{qrFor='';if(G&&canW)renderInvite()}catch(e){}"></script>
 </body>
-</html>
+      </html>
