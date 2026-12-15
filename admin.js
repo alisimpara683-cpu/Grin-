@@ -58,10 +58,52 @@ $("dd").onclick=async function(){
     var id=gid;
     for(var n of ["payments","contacts","requests","members"])await delAll(n);
     await fs.collection("groups").doc(id).delete();
-    try{localStorage.setItem("cot-groups",JSON.stringify(saved().filter(function(x){return x.id!==id})));localStorage.removeItem("cot-me-"+id)}catch(e){}
-    mine=mine.filter(function(g){return g.id!==id});
+    forget(id);
     $("dp").value="";$("dn").value="";$("dk").checked=false;
     location.hash="";
   }catch(e){dmsg("Dissolution interrompue. Rien d’autre n’est modifié : vous pouvez réessayer.")}
   finally{dBusy=false}
 };
+function forget(id){
+  try{localStorage.setItem("cot-groups",JSON.stringify(saved().filter(function(x){return x.id!==id})));localStorage.removeItem("cot-me-"+id)}catch(e){}
+  mine=mine.filter(function(g){return g.id!==id});
+}
+function renderHome(){
+  var l=saved(),adm={};
+  mine.forEach(function(g){adm[g.id]=1;if(!l.some(function(x){return x.id===g.id}))l.push({id:g.id,name:g.name})});
+  $("gl").innerHTML=l.length?l.map(function(g){return '<li><a class="gl" href="#g='+g.id+'"><b>'+esc(g.name)+'</b>'+(adm[g.id]?'<span class="chip ok">Administrateur</span>':'')+'</a>'+(adm[g.id]?'':'<button data-rm="'+g.id+'">Retirer</button>')+'</li>'}).join(""):'<li class="empty">Aucun groupe pour l’instant.</li>';
+  $("authOut").hidden=!!U;$("authIn").hidden=!U;
+  if(U)$("who2").textContent="Connecté : "+U.email;
+}
+var chk={},_rh=renderHome;
+function cleanSaved(){
+  if(!fs)return;
+  saved().forEach(function(g){
+    if(chk[g.id])return;chk[g.id]=1;
+    fs.collection("groups").doc(g.id).get().then(function(d){
+      if(d.exists||(d.metadata&&d.metadata.fromCache))return;
+      forget(g.id);renderHome();
+    }).catch(function(){});
+  });
+}
+renderHome=function(){_rh();cleanSaved()};
+cleanSaved();
+$("gl").onclick=function(e){var b=e.target.closest("button");if(b&&b.dataset.rm){forget(b.dataset.rm);renderHome()}};
+function openGroup(id){
+  gid=id;armed=null;q="";Y=null;tab(1);$("pd").value=today();$("jrm").textContent="";
+  try{meId=localStorage.getItem("cot-me-"+id)||null}catch(e){meId=null}
+  $("homeV").hidden=true;$("grpV").hidden=false;$("gbody").hidden=true;$("gload").hidden=false;$("gload").textContent="Chargement du groupe…";
+  var gr=fs.collection("groups").doc(id);
+  unsubs.push(gr.onSnapshot(function(d){
+    if(!d.exists){
+      G=null;$("gbody").hidden=true;$("gload").hidden=false;
+      if(d.metadata&&!d.metadata.fromCache){forget(id);$("gload").textContent="Ce groupe n’existe plus (il a peut-être été dissous). Il a été retiré de votre liste."}
+      else $("gload").textContent="Groupe introuvable. Vérifiez le lien d’invitation et votre connexion.";
+      return;
+    }
+    G=Object.assign({amount:0,period:today().slice(0,7),admins:[]},d.data(),{id:d.id});
+    remember(G);$("gload").hidden=true;$("gbody").hidden=false;showCfg();refreshAdmin();render();
+  },bad));
+  unsubs.push(gr.collection("members").onSnapshot(function(qs){S.members=rows(qs).sort(function(a,b){return a.name.localeCompare(b.name)});render()},bad));
+  unsubs.push(gr.collection("payments").onSnapshot(function(qs){S.payments=rows(qs);render()},bad));
+    }
